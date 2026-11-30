@@ -1,0 +1,109 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Estatísticas Mensais{% endblock %}
+{% block page_title %}Estatísticas Mensais de Vendas{% endblock %}
+{% block page_subtitle %}Evolução mensal do faturamento ao longo do ano selecionado.{% endblock %}
+
+{% block extra_head %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block top_actions %}
+    <a href="{% url 'menu_estatisticas' %}" class="button secondary">MENU ESTATÍSTICAS</a>
+    <a href="{% url 'estatisticas_globais' %}" class="button secondary">GLOBAL</a>
+    <a href="{% url 'estatisticas_anuais' %}?ano={{ ano }}" class="button secondary">ANUAL</a>
+{% endblock %}
+
+{% block content %}
+    <div class="panel" style="max-width:540px;">
+        <form method="get">
+            <label for="ano">Selecione o ano</label>
+            <select name="ano" id="ano">
+                {% for ano_item in anos %}
+                    <option value="{{ ano_item }}" {% if ano == ano_item %}selected{% endif %}>{{ ano_item }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit">VISUALIZAR ESTATÍSTICAS</button>
+        </form>
+    </div>
+
+    {% if ano %}
+        <div class="grid cards">
+            <div class="card">
+                <h3>Total de vendas do ano</h3>
+                <p class="metric">R$ {{ total_vendas_ano|floatformat:2 }}</p>
+            </div>
+            <div class="card">
+                <h3>Ano anterior</h3>
+                <p class="metric">R$ {{ total_vendas_ano_anterior|floatformat:2 }}</p>
+            </div>
+            <div class="card">
+                <h3>Crescimento anual</h3>
+                <p class="metric">{{ percentual_crescimento_anual|floatformat:2 }}%</p>
+            </div>
+        </div>
+        <div class="split">
+            <div class="panel">
+                <h2 style="margin-top:0;">Totais por Mês</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Mês</th>
+                            <th>Total de vendas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for mes, dados in vendas_mensais.items %}
+                            <tr>
+                                <td>{{ dados.nome_mes }}</td>
+                                <td>R$ {{ dados.total_vendas_mes|floatformat:2 }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="2">Nenhuma venda encontrada para o ano selecionado.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="panel">
+                <h2 style="margin-top:0;">Evolução Mensal</h2>
+                <div class="chart-box">
+                    <canvas id="graficoVendasMes"></canvas>
+                </div>
+            </div>
+        </div>
+        {{ grafico_mensal_labels|json_script:"grafico-vendas-mes-labels" }}
+        {{ grafico_mensal_valores|json_script:"grafico-vendas-mes-valores" }}
+        <script>
+            const labels = JSON.parse(document.getElementById('grafico-vendas-mes-labels').textContent);
+            const valores = JSON.parse(document.getElementById('grafico-vendas-mes-valores').textContent);
+            seOrganizaRenderChart('graficoVendasMes', {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Total de vendas por mês (R$)',
+                        data: valores,
+                        backgroundColor: 'rgba(77, 141, 255, 0.65)',
+                        borderColor: 'rgba(77, 141, 255, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    plugins: {
+                        valueLabel: {
+                            formatter: function(value) {
+                                return new Intl.NumberFormat('pt-BR', {
+                                    style: 'currency',
+                                    currency: 'BRL'
+                                }).format(Number(value));
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        </script>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,28 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Configuração do Estabelecimento{% endblock %}
+{% block page_title %}Configuração do Estabelecimento{% endblock %}
+{% block page_subtitle %}Defina os dados que vão aparecer no cabeçalho da nota de venda e em outros pontos do sistema.{% endblock %}
+
+{% block top_actions %}
+    <a href="{% url 'usuarios:user_menu' %}" class="button secondary">MENU DO USUÁRIO</a>
+{% endblock %}
+
+{% block content %}
+    <div class="panel" style="max-width:760px;margin:0 auto;">
+        {% if not configuracao_existente %}
+            <div class="message success" style="margin-bottom:18px;">
+                Preencha os dados do estabelecimento para personalizar a primeira nota de venda e padronizar o cabeçalho.
+            </div>
+        {% endif %}
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="inline-actions">
+                <button type="submit" class="success">SALVAR DADOS</button>
+                <a href="{% url 'index' %}" class="button secondary">VOLTAR</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}
+

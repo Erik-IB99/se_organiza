@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Cadastro de Serviços{% endblock %}
+{% block page_title %}Cadastro de Serviços{% endblock %}
+{% block page_subtitle %}Adicione serviços à lista em andamento, informe opcionalmente os dados do cliente e finalize com nota pronta para impressão.{% endblock %}
+
+{% block top_actions %}
+    <a href="{% url 'servico:Lista_servico' %}" class="button secondary">LISTA</a>
+    <a href="{% url 'servico:estatisticas_servicos' %}" class="button secondary">ESTATÍSTICAS</a>
+{% endblock %}
+
+{% block content %}
+    {% if error_message %}
+        <div class="message error">{{ error_message }}</div>
+    {% endif %}
+    {% if success_message %}
+        <div class="message success">{{ success_message }}</div>
+    {% endif %}
+
+    <div class="split">
+        <div class="panel stack">
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="acao" value="adicionar">
+                {{ form.as_p }}
+                <button type="submit">ADICIONAR SERVIÇO</button>
+            </form>
+        </div>
+
+        <div class="panel">
+            <h2 style="margin-top:0;">Lista em Andamento</h2>
+            {% if carrinho %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Serviço</th>
+                            <th>Valor</th>
+                            <th>Data</th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in carrinho %}
+                            <tr>
+                                <td>{{ item.servico_prestado }}</td>
+                                <td>R$ {{ item.valor_cobrado|floatformat:2 }}</td>
+                                <td>{{ item.data|date:"d/m/Y" }}</td>
+                                <td>
+                                    <form method="post">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="acao" value="remover_item">
+                                        <input type="hidden" name="item_indice" value="{{ forloop.counter0 }}">
+                                        <button type="submit" class="danger">REMOVER</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <div class="grid cards" style="margin-top:18px;">
+                    <div class="card">
+                        <h3>Total de Serviços</h3>
+                        <p class="metric">{{ carrinho|length }}</p>
+                    </div>
+                    <div class="card">
+                        <h3>Valor Total</h3>
+                        <p class="metric">R$ {{ total_carrinho|floatformat:2 }}</p>
+                    </div>
+                    <div class="card">
+                        <h3>Data</h3>
+                        <p class="metric">{{ hoje|date:"d/m/Y" }}</p>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top:18px;">
+                    <h3 style="margin-top:0;">Dados do Cliente na Nota</h3>
+                    <p class="muted">Opcional. Esses dados aparecem no cabeçalho da nota de serviços.</p>
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="acao" value="finalizar_servico">
+                        <label for="cliente_nome">Nome do cliente</label>
+                        <input type="text" id="cliente_nome" name="cliente_nome" placeholder="Ex.: Maria Silva">
+                        <label for="cliente_documento">CPF/CNPJ</label>
+                        <input type="text" id="cliente_documento" name="cliente_documento" placeholder="Opcional">
+                        <label for="cliente_contato">Telefone ou e-mail</label>
+                        <input type="text" id="cliente_contato" name="cliente_contato" placeholder="Opcional">
+                        <button type="submit" class="success">FINALIZAR SERVIÇOS</button>
+                    </form>
+                </div>
+
+                <div class="inline-actions" style="margin-top:18px;">
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="acao" value="cancelar_lista">
+                        <button type="submit" class="danger">CANCELAR LISTA</button>
+                    </form>
+                </div>
+            {% else %}
+                <p class="muted">Nenhum serviço adicionado ainda. Os serviços aparecerão aqui até você finalizar.</p>
+                <div class="grid cards" style="margin-top:18px;">
+                    <div class="card">
+                        <h3>Valor Total</h3>
+                        <p class="metric">R$ 0,00</p>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

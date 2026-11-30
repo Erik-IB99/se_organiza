@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Selecionar Empresa{% endblock %}
+{% block page_title %}Selecionar Empresa{% endblock %}
+{% block page_subtitle %}Escolha a empresa ativa para esta sessão.{% endblock %}
+
+{% block top_actions %}
+    <a href="{% url 'usuarios:user_menu' %}" class="button secondary">MENU</a>
+{% endblock %}
+
+{% block content %}
+    <div class="panel" style="max-width:760px;margin:0 auto;">
+        {% if empresa_ativa %}
+            <div class="message success" style="margin-bottom:18px;">
+                Empresa ativa no momento: <strong>{{ empresa_ativa.nome }}</strong>.
+            </div>
+        {% endif %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Empresa</th>
+                    <th>Documento</th>
+                    <th>Ação</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for empresa in empresas %}
+                    <tr>
+                        <td>{{ empresa.nome }}</td>
+                        <td>{{ empresa.documento|default:"-" }}</td>
+                        <td>
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="empresa_id" value="{{ empresa.id }}">
+                                <button type="submit">USAR ESTA EMPRESA</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="3">Nenhuma empresa cadastrada.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% if empresa_ativa %}
+            <form method="post" action="{% url 'usuarios:limpar_empresa_emergencia' %}" style="margin-top:18px;">
+                {% csrf_token %}
+                <button type="submit" class="secondary">LIMPAR SELEÇÃO</button>
+            </form>
+        {% endif %}
+    </div>
+{% endblock %}

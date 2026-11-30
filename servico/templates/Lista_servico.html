@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Lista de Serviços{% endblock %}
+{% block page_title %}Lista de Serviços{% endblock %}
+{% block page_subtitle %}Visualize serviços cadastrados, resumo financeiro e, se for admin, faça exclusões com confirmação.{% endblock %}
+
+{% block top_actions %}
+    <a href="{% url 'servico:Servico' %}" class="button">NOVO SERVIÇO</a>
+    <a href="{% url 'servico:estatisticas_servicos' %}" class="button secondary">ESTATÍSTICAS</a>
+{% endblock %}
+
+{% block content %}
+    <div class="grid cards">
+        <div class="card"><h3>Valor total listado</h3><p class="metric">R$ {{ valor_total|floatformat:2 }}</p></div>
+        <div class="card"><h3>Serviços no mês</h3><p class="metric">{{ quantidade_servicos_mes }}</p></div>
+    </div>
+
+    <div class="panel">
+        <table>
+            <thead>
+                <tr>
+                    <th>Serviço</th>
+                    <th>Valor Cobrado</th>
+                    <th>Data</th>
+                    <th>Usuário</th>
+                    <th>Nota</th>
+                    {% if user.is_superuser %}<th>Ações</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for servico in servicos %}
+                    <tr>
+                        <td>{{ servico.servico_prestado }}</td>
+                        <td>R$ {{ servico.valor_cobrado|floatformat:2 }}</td>
+                        <td>{{ servico.data|date:"d/m/Y" }}</td>
+                        <td>{{ servico.usuario }}</td>
+                        <td><a href="{% url 'servico:nota_servico' servico.id %}" class="button secondary">NOTA</a></td>
+                        {% if user.is_superuser %}
+                            <td><a href="{% url 'servico:excluir_servico' servico.id %}" class="button danger">EXCLUIR</a></td>
+                        {% endif %}
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="{% if user.is_superuser %}6{% else %}5{% endif %}">Nenhum serviço encontrado.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

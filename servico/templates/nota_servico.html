@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Nota de Serviços{% endblock %}
+{% block page_title %}Nota de Serviços{% endblock %}
+{% block page_subtitle %}Comprovante visual dos serviços cadastrados, pronto para impressão no mesmo estilo das vendas.{% endblock %}
+
+{% block extra_head %}
+    <style>
+        .receipt-header {
+            display: grid;
+            gap: 18px;
+            grid-template-columns: 1.2fr 0.8fr;
+            margin-bottom: 18px;
+        }
+
+        .receipt-block {
+            background: var(--panel-2);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 18px;
+        }
+
+        .receipt-block p {
+            margin: 6px 0;
+        }
+
+        @media print {
+            body {
+                background: #ffffff;
+                color: #000000;
+            }
+
+            .page-header,
+            .actions-bar {
+                display: none;
+            }
+
+            .page-shell {
+                max-width: none;
+                padding: 0;
+            }
+
+            .panel,
+            .card,
+            .receipt-block {
+                box-shadow: none;
+                border-color: #cccccc;
+                color: #000000;
+                background: #ffffff;
+            }
+
+            th {
+                background: #efefef;
+                color: #000000;
+            }
+        }
+
+        @media (max-width: 840px) {
+            .receipt-header {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block top_actions %}
+    <button onclick="window.print()">IMPRIMIR NOTA</button>
+    <a href="{% url 'servico:Servico' %}" class="button secondary">NOVOS SERVIÇOS</a>
+    <a href="{% url 'servico:Lista_servico' %}" class="button secondary">LISTA</a>
+{% endblock %}
+
+{% block content %}
+    <div class="panel">
+        <div class="receipt-header">
+            <div class="receipt-block">
+                <h2 style="margin-top:0;">Estabelecimento</h2>
+                {% if configuracao_estabelecimento %}
+                    <p><strong>{{ configuracao_estabelecimento.nome }}</strong></p>
+                    {% if configuracao_estabelecimento.documento %}<p>Documento: {{ configuracao_estabelecimento.documento }}</p>{% endif %}
+                    {% if configuracao_estabelecimento.telefone %}<p>Telefone: {{ configuracao_estabelecimento.telefone }}</p>{% endif %}
+                    {% if configuracao_estabelecimento.email %}<p>E-mail: {{ configuracao_estabelecimento.email }}</p>{% endif %}
+                    {% if configuracao_estabelecimento.endereco %}<p>Endereço: {{ configuracao_estabelecimento.endereco }}</p>{% endif %}
+                    {% if configuracao_estabelecimento.cidade_estado %}<p>{{ configuracao_estabelecimento.cidade_estado }}</p>{% endif %}
+                    {% if configuracao_estabelecimento.observacoes %}<p>{{ configuracao_estabelecimento.observacoes }}</p>{% endif %}
+                {% else %}
+                    <p class="muted">Configure os dados do estabelecimento para personalizar este cabeçalho.</p>
+                {% endif %}
+            </div>
+            <div class="receipt-block">
+                <h2 style="margin-top:0;">Dados do Atendimento</h2>
+                <p><strong>Data:</strong> {{ servico.data|date:"d/m/Y" }}</p>
+                <p><strong>Nome do vendedor:</strong> {{ servico.usuario.username }}</p>
+                {% if servico.cliente_nome or servico.cliente_documento or servico.cliente_contato %}
+                    <hr style="border-color:var(--line);margin:14px 0;">
+                    <p><strong>Cliente</strong></p>
+                    {% if servico.cliente_nome %}<p>Nome: {{ servico.cliente_nome }}</p>{% endif %}
+                    {% if servico.cliente_documento %}<p>CPF/CNPJ: {{ servico.cliente_documento }}</p>{% endif %}
+                    {% if servico.cliente_contato %}<p>Contato: {{ servico.cliente_contato }}</p>{% endif %}
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="grid cards" style="margin-bottom:18px;">
+            <div class="card">
+                <h3>Total de Serviços</h3>
+                <p class="metric">{{ servicos_relacionados|length }}</p>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Serviço</th>
+                    <th>Data</th>
+                    <th>Valor Cobrado</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in servicos_relacionados %}
+                    <tr>
+                        <td>{{ item.servico_prestado }}</td>
+                        <td>{{ item.data|date:"d/m/Y" }}</td>
+                        <td>R$ {{ item.valor_cobrado|floatformat:2 }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="card" style="margin-top:18px;">
+            <h3 style="margin:0 0 8px;">Total</h3>
+            <p class="metric">R$ {{ total_servico|floatformat:2 }}</p>
+        </div>
+    </div>
+{% endblock %}

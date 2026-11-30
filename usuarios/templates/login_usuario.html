@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Login{% endblock %}
+{% block page_title %}Login{% endblock %}
+{% block page_subtitle %}Entre no sistema com seu CPF (ou usuário) e senha.{% endblock %}
+
+{% block top_actions %}
+    <a href="{% url 'usuarios:password_reset' %}" class="button secondary">RECUPERAR ACESSO</a>
+    <a href="{% url 'cadastro_empresa' %}" class="button secondary">CADASTRAR EMPRESA</a>
+{% endblock %}
+
+{% block content %}
+    <div class="panel" style="max-width:560px;margin:0 auto;">
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">ENTRAR</button>
+        </form>
+    </div>
+{% endblock %}

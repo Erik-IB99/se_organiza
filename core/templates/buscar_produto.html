@@ -1,0 +1,99 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Buscar Produtos{% endblock %}
+{% block page_title %}Buscar Produtos{% endblock %}
+{% block page_subtitle %}Pesquise por nome, ID ou código de barras para localizar produtos rapidamente.{% endblock %}
+
+{% block top_actions %}
+    <a href="{% url 'realizar_venda' %}" class="button">VENDER</a>
+{% endblock %}
+
+{% block content %}
+    <div class="split">
+        <div class="panel stack">
+            <form method="get" action="{% url 'buscar_produto' %}">
+                <label for="q_nome">Buscar por Nome</label>
+                <input type="text" id="q_nome" name="q_nome" value="{{ query_nome|default:'' }}" placeholder="Digite o nome do produto">
+                <button type="submit">BUSCAR POR NOME</button>
+            </form>
+
+            <form method="get" action="{% url 'buscar_produto' %}">
+                <label for="q_id">Buscar por ID</label>
+                <input type="number" id="q_id" name="q_id" value="{{ query_id|default:'' }}" placeholder="Digite o ID do produto">
+                <button type="submit">BUSCAR POR ID</button>
+            </form>
+
+            <form method="get" action="{% url 'buscar_produto' %}">
+                <label for="q_codigo_barras">Buscar por Código de Barras</label>
+                <input type="text" id="q_codigo_barras" name="q_codigo_barras" value="{{ query_codigo_barras|default:'' }}" placeholder="Bipe ou digite o código" autofocus>
+                <button type="submit">LER CÓDIGO</button>
+            </form>
+        </div>
+
+        <div class="panel">
+            {% with produto=produto_por_id|default:produto_por_codigo_barras %}
+                {% if produto %}
+                    <h2 style="margin-top:0;">Produto Encontrado</h2>
+                    <p><strong>ID:</strong> {{ produto.id }}</p>
+                    <p><strong>Nome:</strong> {{ produto.nome }}</p>
+                    <p><strong>Código de Barras:</strong> {{ produto.codigo_barras|default:"Não cadastrado" }}</p>
+                    <p><strong>Valor:</strong> R$ {{ produto.valor }}</p>
+                    <p><strong>Quantidade:</strong> {{ produto.quantidade }}</p>
+                    <p><strong>Descrição:</strong> {{ produto.descricao|default:"Sem descrição." }}</p>
+                    {% if produto.foto %}
+                        <img src="{{ produto.foto.url }}" alt="{{ produto.nome }}" style="max-width:240px;border-radius:14px;">
+                    {% endif %}
+                    <div class="inline-actions" style="margin-top:16px;">
+                        {% if not usuario_limitado %}
+                            <a href="{% url 'modificar_produto' produto.id %}" class="button secondary">ALTERAR</a>
+                        {% endif %}
+                        <a href="{% url 'realizar_venda' %}" class="button">VENDER</a>
+                        {% if not usuario_limitado %}
+                            <form method="post" action="{% url 'deletar_produto' produto.id %}" onsubmit="return confirm('Tem certeza que deseja excluir este produto?');">
+                                {% csrf_token %}
+                                <button type="submit" class="danger">EXCLUIR</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <h2 style="margin-top:0;">Busca</h2>
+                    <p class="muted">Os detalhes do produto pesquisado vão aparecer aqui.</p>
+                {% endif %}
+            {% endwith %}
+        </div>
+    </div>
+
+    {% if produtos_por_nome %}
+        <div class="panel">
+            <h2 style="margin-top:0;">Resultados por Nome</h2>
+            <div class="grid cards">
+                {% for produto in produtos_por_nome %}
+                    <div class="card">
+                        <h3>{{ produto.nome }}</h3>
+                        <p><strong>ID:</strong> {{ produto.id }}</p>
+                        <p><strong>Código:</strong> {{ produto.codigo_barras|default:"Não cadastrado" }}</p>
+                        <p><strong>Valor:</strong> R$ {{ produto.valor }}</p>
+                        <p><strong>Quantidade:</strong> {{ produto.quantidade }}</p>
+                        {% if produto.foto %}
+                            <img src="{{ produto.foto.url }}" alt="{{ produto.nome }}" style="max-width:100%;border-radius:14px;">
+                        {% endif %}
+                        <div class="inline-actions">
+                            {% if not usuario_limitado %}
+                                <a href="{% url 'modificar_produto' produto.id %}" class="button secondary">ALTERAR</a>
+                            {% endif %}
+                            <a href="{% url 'realizar_venda' %}" class="button">VENDER</a>
+                            {% if not usuario_limitado %}
+                                <form method="post" action="{% url 'deletar_produto' produto.id %}" onsubmit="return confirm('Tem certeza que deseja excluir este produto?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="danger">EXCLUIR</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
+
+

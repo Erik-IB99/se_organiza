@@ -1,0 +1,58 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Modificar Produto{% endblock %}
+{% block page_title %}Modificar Produto{% endblock %}
+{% block page_subtitle %}Atualize os dados do produto, incluindo descrição, imagem e código de barras.{% endblock %}
+
+{% block top_actions %}
+    <a href="{% url 'buscar_produto' %}" class="button secondary">BUSCA</a>
+    <a href="{% url 'listar_produto' %}" class="button secondary">ESTOQUE</a>
+{% endblock %}
+
+{% block content %}
+    <div class="split">
+        <div class="panel">
+            <h2 style="margin-top:0;">Dados Atuais</h2>
+            <p><strong>Nome:</strong> {{ produto.nome }}</p>
+            <p><strong>Código de Barras:</strong> {{ produto.codigo_barras|default:"Não cadastrado" }}</p>
+            <p><strong>Valor:</strong> R$ {{ produto.valor }}</p>
+            <p><strong>Quantidade:</strong> {{ produto.quantidade }}</p>
+            <p><strong>Descrição:</strong> {{ produto.descricao|default:"Sem descrição." }}</p>
+            {% if produto.foto %}
+                <img src="{{ produto.foto.url }}" alt="{{ produto.nome }}" style="max-width:100%;border-radius:16px;">
+            {% endif %}
+        </div>
+        <div class="panel">
+            {% if error_message %}
+                <div class="message error">{{ error_message }}</div>
+            {% endif %}
+            <form method="post" action="{% url 'modificar_produto' produto.id %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <label for="novo_nome">Novo Nome</label>
+                <input type="text" id="novo_nome" name="novo_nome" value="{{ produto.nome }}">
+
+                <label for="novo_codigo_barras">Código de Barras</label>
+                <input type="text" id="novo_codigo_barras" name="novo_codigo_barras" value="{{ produto.codigo_barras }}">
+
+                <label for="novo_valor">Novo Valor</label>
+                <input type="number" id="novo_valor" name="novo_valor" value="{{ produto.valor }}" step="0.01" min="0">
+
+                <label for="novo_quantidade">Nova Quantidade</label>
+                <input type="number" id="novo_quantidade" name="novo_quantidade" value="{{ produto.quantidade }}" min="0">
+
+                <label for="nova_descricao">Nova Descrição</label>
+                <textarea id="nova_descricao" name="nova_descricao">{{ produto.descricao }}</textarea>
+
+                <label for="nova_imagem">Nova Imagem</label>
+                <input type="file" id="nova_imagem" name="nova_imagem">
+
+                <div class="inline-actions">
+                    <button type="submit" class="success">SALVAR ALTERAÇÕES</button>
+                    <a href="{% url 'produto' produto.id %}" class="button secondary">VER PRODUTO</a>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}
+
+

@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block title %}Estatísticas Globais{% endblock %}
+{% block page_title %}Estatísticas Globais{% endblock %}
+{% block page_subtitle %}Visão consolidada de vendas, serviços, estoque, faturamento mensal e comparativo anual.{% endblock %}
+
+{% block extra_head %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block top_actions %}
+    <a href="{% url 'menu_estatisticas' %}" class="button secondary">MENU ESTATÍSTICAS</a>
+    <a href="{% url 'estatisticas_vendas' %}" class="button secondary">VENDAS</a>
+    <a href="{% url 'servico:estatisticas_servicos' %}" class="button secondary">SERVIÇOS</a>
+{% endblock %}
+
+{% block content %}
+    <div class="panel" style="max-width:540px;">
+        <form method="get">
+            <label for="ano">Ano do relatório</label>
+            <select name="ano" id="ano">
+                {% for ano_item in anos %}
+                    <option value="{{ ano_item }}" {% if ano_relatorio == ano_item %}selected{% endif %}>{{ ano_item }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit">ATUALIZAR ESTATÍSTICAS</button>
+        </form>
+    </div>
+
+    <div class="grid cards">
+        <div class="card"><h3>Faturamento do mês</h3><p class="metric">R$ {{ faturamento_total_mes|floatformat:2 }}</p></div>
+        <div class="card"><h3>Vendas no mês</h3><p class="metric">R$ {{ faturamento_vendas_mes|floatformat:2 }}</p></div>
+        <div class="card"><h3>Serviços no mês</h3><p class="metric">R$ {{ faturamento_servicos_mes|floatformat:2 }}</p></div>
+        <div class="card"><h3>Total em {{ ano_relatorio }}</h3><p class="metric">R$ {{ total_relatorio_ano|floatformat:2 }}</p></div>
+        <div class="card"><h3>Ano anterior</h3><p class="metric">R$ {{ total_relatorio_ano_anterior|floatformat:2 }}</p></div>
+        <div class="card"><h3>Crescimento anual</h3><p class="metric">{{ percentual_crescimento_relatorio_anual|floatformat:2 }}%</p></div>
+        <div class="card"><h3>Total de vendas</h3><p class="metric">{{ total_vendas }}</p></div>
+        <div class="card"><h3>Total de serviços</h3><p class="metric">{{ total_servicos }}</p></div>
+        <div class="card"><h3>Total de produtos</h3><p class="metric">{{ total_produtos }}</p></div>
+        <div class="card"><h3>Total de usuários</h3><p class="metric">{{ total_usuarios }}</p></div>
+        <div class="card"><h3>Itens com baixo estoque</h3><p class="metric">{{ itens_baixo_estoque }}</p></div>
+        <div class="card"><h3>Valor total do estoque</h3><p class="metric">R$ {{ valor_total_estoque|floatformat:2 }}</p></div>
+    </div>
+
+    <div class="split">
+        <div class="panel">
+            <h2 style="margin-top:0;">Faturamento Mensal de {{ ano_relatorio }}</h2>
+            <div class="chart-box">
+                <canvas id="graficoGlobalMensal"></canvas>
+            </div>
+        </div>
+        <div class="panel">
+            <h2 style="margin-top:0;">Comparativo Anual Geral</h2>
+            <div class="chart-box">
+                <canvas id="graficoGlobalAnual"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="split">
+        <div class="panel">
+            <h2 style="margin-top:0;">Totais por Mês</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Mês</th>
+                        <th>Vendas</th>
+                        <th>Serviços</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in total_mensal %}
+                        <tr>
+                            <td>{{ item.nome_mes }}</td>
+                            <td>R$ {{ item.vendas|floatformat:2 }}</td>
+                            <td>R$ {{ item.servicos|floatformat:2 }}</td>
+                            <td>R$ {{ item.total|floatformat:2 }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4">Nenhum dado disponível.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="panel">
+            <h2 style="margin-top:0;">Totais por Ano</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ano</th>
+                        <th>Vendas</th>
+                        <th>Serviços</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in total_anual %}
+                        <tr>
+                            <td>{{ item.ano }}</td>
+                            <td>R$ {{ item.vendas|floatformat:2 }}</td>
+                            <td>R$ {{ item.servicos|floatformat:2 }}</td>
+                            <td>R$ {{ item.total|floatformat:2 }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4">Nenhum dado disponível.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="split">
+        <div class="panel">
+            <h2 style="margin-top:0;">Produtos Mais Vendidos</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th>Total vendido</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for produto in top_produtos %}
+                        <tr>
+                            <td>{{ produto.nome }}</td>
+                            <td>{{ produto.total_vendido|default:0 }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="2">Nenhum dado de vendas disponível.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="panel">
+            <h2 style="margin-top:0;">Serviços com Maior Faturamento</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Serviço</th>
+                        <th>Quantidade</th>
+                        <th>Valor total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for servico in top_servicos %}
+                        <tr>
+                            <td>{{ servico.servico_prestado }}</td>
+                            <td>{{ servico.total }}</td>
+                            <td>R$ {{ servico.valor|floatformat:2 }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3">Nenhum dado de serviços disponível.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {{ grafico_mensal_labels|json_script:"grafico-global-mensal-labels" }}
+    {{ grafico_mensal_valores|json_script:"grafico-global-mensal-valores" }}
+    {{ grafico_anual_labels|json_script:"grafico-global-anual-labels" }}
+    {{ grafico_anual_valores|json_script:"grafico-global-anual-valores" }}
+    <script>
+        const globalMensalLabels = JSON.parse(document.getElementById('grafico-global-mensal-labels').textContent);
+        const globalMensalValores = JSON.parse(document.getElementById('grafico-global-mensal-valores').textContent);
+        const globalAnualLabels = JSON.parse(document.getElementById('grafico-global-anual-labels').textContent);
+        const globalAnualValores = JSON.parse(document.getElementById('grafico-global-anual-valores').textContent);
+
+        seOrganizaRenderChart('graficoGlobalMensal', {
+            type: 'bar',
+            data: {
+                labels: globalMensalLabels,
+                datasets: [{
+                    label: 'Faturamento mensal',
+                    data: globalMensalValores,
+                    backgroundColor: 'rgba(65, 105, 225, 0.68)',
+                    borderColor: 'rgba(65, 105, 225, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                plugins: {
+                    valueLabel: {
+                        formatter: function(value) {
+                            return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(value));
+                        }
+                    }
+                },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        seOrganizaRenderChart('graficoGlobalAnual', {
+            type: 'bar',
+            data: {
+                labels: globalAnualLabels,
+                datasets: [{
+                    label: 'Faturamento anual',
+                    data: globalAnualValores,
+                    backgroundColor: 'rgba(69, 182, 122, 0.68)',
+                    borderColor: 'rgba(69, 182, 122, 1)',
+                    borderWidth: 1,
+                    maxBarThickness: 72
+                }]
+            },
+            options: {
+                plugins: {
+                    legend: { display: false },
+                    valueLabel: {
+                        formatter: function(value) {
+                            return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(value));
+                        }
+                    }
+                },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    </script>
+{% endblock %}

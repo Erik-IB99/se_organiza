@@ -1,0 +1,131 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Produtos em Estoque{% endblock %}
+{% block page_title %}Produtos em Estoque{% endblock %}
+{% block page_subtitle %}Lista alfabética dos produtos cadastrados, com código de barras, busca rápida e ações diretas.{% endblock %}
+
+{% block top_actions %}
+    <a href="{% url 'cadastrar_produto' %}" class="button">CADASTRAR PRODUTO</a>
+    <a href="{% url 'catalogo' %}" class="button secondary">CATÁLOGO</a>
+    <a href="{% url 'produtos_estoque' %}" class="button secondary">BAIXO ESTOQUE</a>
+{% endblock %}
+
+{% block extra_head %}
+    <style>
+        .estoque-grade {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+        }
+
+        .estoque-produto {
+            display: grid;
+            grid-template-rows: 180px auto;
+            gap: 14px;
+            padding: 14px;
+        }
+
+        .estoque-foto {
+            width: 100%;
+            height: 180px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background: var(--bg-soft);
+            object-fit: contain;
+            padding: 8px;
+        }
+
+        .estoque-sem-foto {
+            display: grid;
+            place-items: center;
+            color: var(--muted);
+            text-align: center;
+            padding: 12px;
+        }
+
+        .estoque-produto h3 {
+            margin: 0 0 8px;
+            font-size: 18px;
+            line-height: 1.25;
+        }
+
+        .estoque-preco {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--success);
+        }
+
+        .estoque-info {
+            display: grid;
+            gap: 6px;
+            margin: 10px 0 14px;
+            color: var(--muted);
+            line-height: 1.4;
+        }
+
+        .estoque-info p {
+            margin: 0;
+        }
+
+        .estoque-produto form {
+            display: inline-flex;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="panel">
+        {% if mensagem %}
+            <p class="muted">{{ mensagem }}</p>
+        {% else %}
+            <div class="search-inline">
+                <label for="filtro-estoque">Buscar item no estoque</label>
+                <input type="text" id="filtro-estoque" placeholder="Digite nome, código ou ID do produto">
+            </div>
+            <div class="estoque-grade" id="grade-estoque">
+                {% for produto in produtos %}
+                    <article class="card estoque-produto">
+                        {% if produto.foto %}
+                            <img class="estoque-foto" src="{{ produto.foto.url }}" alt="{{ produto.nome }}">
+                        {% else %}
+                            <div class="estoque-foto estoque-sem-foto">Produto sem foto</div>
+                        {% endif %}
+
+                        <div>
+                            <h3>{{ produto.nome }}</h3>
+                            <p class="estoque-preco">R$ {{ produto.valor|floatformat:2 }}</p>
+                            <div class="estoque-info">
+                                <p><strong>ID:</strong> {{ produto.id }}</p>
+                                <p><strong>Código:</strong> {{ produto.codigo_barras|default:"Não cadastrado" }}</p>
+                                <p><strong>Quantidade:</strong> {{ produto.quantidade }}</p>
+                            </div>
+                            <div class="inline-actions">
+                                <a href="{% url 'modificar_produto' produto.id %}" class="button secondary">EDITAR</a>
+                                <form method="post" action="{% url 'deletar_produto' produto.id %}" onsubmit="return confirm('Tem certeza que deseja excluir este produto?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="danger">EXCLUIR</button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        const filtroEstoque = document.getElementById('filtro-estoque');
+        const itensEstoque = document.querySelectorAll('#grade-estoque .estoque-produto');
+
+        if (filtroEstoque) {
+            filtroEstoque.addEventListener('input', function() {
+                const termo = filtroEstoque.value.toLowerCase().trim();
+                itensEstoque.forEach(function(item) {
+                    item.style.display = item.textContent.toLowerCase().includes(termo) ? '' : 'none';
+                });
+            });
+        }
+    </script>
+{% endblock %}
+

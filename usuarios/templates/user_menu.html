@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Menu do Usuário{% endblock %}
+{% block page_title %}Menu do Usuário{% endblock %}
+{% block page_subtitle %}Acesso rápido para autenticação, administração de usuários e recuperação de acesso.{% endblock %}
+
+{% block top_actions %}{% endblock %}
+
+{% block content %}
+    <div class="panel">
+        <p><strong>Usuário atual:</strong> {{ user.username|default:"Visitante" }}</p>
+        {% if user.is_emergency_admin %}
+            <div class="message warning" style="margin-bottom:18px;">
+                {% if empresa_ativa %}
+                    Empresa selecionada: {{ empresa_ativa.nome }}.
+                {% else %}
+                    Selecione uma empresa antes de operar o sistema.
+                {% endif %}
+            </div>
+        {% endif %}
+        <div class="grid cards">
+            {% if user.is_emergency_admin %}
+                <div class="card">
+                    <h3>Empresas</h3>
+                    <p class="muted">Escolha explicitamente a empresa que receberá as ações desta sessão.</p>
+                    <div class="inline-actions">
+                        <a href="{% url 'usuarios:selecionar_empresa_emergencia' %}" class="button">SELECIONAR EMPRESA</a>
+                        {% if empresa_ativa %}
+                            <form method="post" action="{% url 'usuarios:limpar_empresa_emergencia' %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="secondary">LIMPAR SELEÇÃO</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+            {% if user.is_superuser %}
+                <div class="card">
+                    <h3>Administração</h3>
+                    <p class="muted">Cadastre novos usuários e acompanhe a lista atual.</p>
+                    <div class="inline-actions">
+                        <a href="{% url 'usuarios:cadastro' %}" class="button">CADASTRAR USUÁRIO</a>
+                        <a href="{% url 'usuarios:listar_usuarios' %}" class="button secondary">LISTAR USUÁRIOS</a>
+                    </div>
+                </div>
+            {% endif %}
+            <div class="card">
+                <h3>Conta</h3>
+                <p class="muted">Entre, saia ou recupere o acesso usando o nome do usuário e a dica cadastrada.</p>
+                <div class="inline-actions">
+                    <a href="{% url 'usuarios:login' %}" class="button">LOGIN</a>
+                    <a href="{% url 'usuarios:logout' %}" class="button secondary">LOGOUT</a>
+                    <a href="{% url 'usuarios:configurar_autenticador' %}" class="button secondary">AUTENTICADOR</a>
+                    <a href="{% url 'usuarios:password_reset' %}" class="button secondary">RECUPERAR ACESSO</a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

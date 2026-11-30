@@ -1,0 +1,22 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Menu de Estatísticas{% endblock %}
+{% block page_title %}Menu de Estatísticas{% endblock %}
+{% block page_subtitle %}Todos os atalhos de indicadores reunidos em um único painel.{% endblock %}
+
+{% block top_actions %}
+    <a href="{% url 'vendas_concluidas' %}" class="button secondary">VENDAS CONCLUÍDAS</a>
+{% endblock %}
+
+{% block content %}
+    <div class="panel menu-balloon">
+        <h2 style="margin-top:0;">Indicadores</h2>
+        <p class="muted">Escolha abaixo qual área de estatísticas deseja consultar.</p>
+        <div class="inline-actions">
+            <a href="{% url 'estatisticas_vendas' %}" class="button">ESTATÍSTICAS DE VENDAS</a>
+            <a href="{% url 'servico:estatisticas_servicos' %}" class="button secondary">ESTATÍSTICAS DE SERVIÇOS</a>
+            <a href="{% url 'estatisticas_globais' %}" class="button secondary">ESTATÍSTICAS GLOBAIS</a>
+        </div>
+    </div>
+{% endblock %}
+

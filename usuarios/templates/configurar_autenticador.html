@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Autenticador{% endblock %}
+{% block page_title %}Autenticador{% endblock %}
+{% block page_subtitle %}Adicione uma camada extra de segurança ao login.{% endblock %}
+
+{% block top_actions %}
+    <a href="{% url 'usuarios:user_menu' %}" class="button secondary">MENU</a>
+{% endblock %}
+
+{% block content %}
+    <div class="panel" style="max-width:680px;margin:0 auto;">
+        {% if user.is_emergency_admin and not autenticador_ativo %}
+            <div class="message warning" style="margin-bottom:18px;">
+                Configure o autenticador antes de usar o restante do sistema.
+            </div>
+        {% elif autenticador_ativo %}
+            <div class="message success" style="margin-bottom:18px;">
+                Autenticador ativo para este usuário.
+            </div>
+        {% endif %}
+
+        {% if setup_secret %}
+            <div class="card" style="margin-bottom:18px;">
+                <h3 style="margin-top:0;">Chave manual</h3>
+                <p style="word-break:break-all;"><strong>{{ setup_secret }}</strong></p>
+                <p class="muted" style="word-break:break-all;">{{ provisioning_uri }}</p>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="acao" value="ativar">
+                <label for="totp_code">Código do autenticador</label>
+                <input type="text" id="totp_code" name="totp_code" inputmode="numeric" autocomplete="one-time-code" required>
+                <button type="submit" class="success">CONFIRMAR AUTENTICADOR</button>
+            </form>
+        {% endif %}
+
+        <div class="inline-actions" style="margin-top:18px;">
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="acao" value="nova_chave">
+                <button type="submit" class="secondary">GERAR NOVA CHAVE</button>
+            </form>
+
+            {% if autenticador_ativo and not user.is_emergency_admin %}
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="acao" value="desativar">
+                    <button type="submit" class="danger">DESATIVAR</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

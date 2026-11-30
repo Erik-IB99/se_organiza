@@ -1,0 +1,73 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Vendas Concluídas{% endblock %}
+{% block page_title %}Vendas Concluídas{% endblock %}
+{% block page_subtitle %}Lista das vendas finalizadas. Usuários limitados visualizam somente as vendas feitas por eles mesmos.{% endblock %}
+
+{% block top_actions %}
+    <a href="{% url 'realizar_venda' %}" class="button">NOVA VENDA</a>
+    {% if not usuario_limitado %}
+        <a href="{% url 'menu_estatisticas' %}" class="button secondary">ESTATÍSTICAS</a>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+    <div class="panel">
+        <h2 style="margin-top:0;">Histórico de Vendas</h2>
+        {% for periodo in vendas_por_periodo %}
+            <div class="panel">
+                <h3 style="margin-top:0;">{{ periodo.nome_mes }} de {{ periodo.ano }}</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Venda</th>
+                            <th>Produto</th>
+                            <th>Código</th>
+                            <th>Quantidade</th>
+                            <th>Data</th>
+                            <th>Valor Total</th>
+                            <th>Usuário</th>
+                            <th>Nota</th>
+                            {% if not usuario_limitado %}
+                                <th>Cancelar</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for venda in periodo.vendas %}
+                            <tr>
+                                <td>#{{ venda.numero_venda|default:venda.id }}</td>
+                                <td>{{ venda.produto.nome }}</td>
+                                <td>{{ venda.produto.codigo_barras|default:"Não cadastrado" }}</td>
+                                <td>{{ venda.quantidade }}</td>
+                                <td>{{ venda.data_venda|date:"d/m/Y" }}</td>
+                                <td>R$ {{ venda.valor_total|floatformat:2 }}</td>
+                                <td>
+                                    {% if venda.vendedor_nome %}
+                                        {{ venda.vendedor_nome }}
+                                    {% elif venda.user %}
+                                        {{ venda.user.username }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td><a href="{% url 'nota_venda' venda.id %}" class="button secondary">NOTA</a></td>
+                                {% if not usuario_limitado %}
+                                    <td>
+                                        <form method="post" action="{% url 'cancelar_venda' venda.id %}" onsubmit="return confirm('Tem certeza de que deseja cancelar esta venda?');">
+                                            {% csrf_token %}
+                                            <button type="submit" class="danger">CANCELAR</button>
+                                        </form>
+                                    </td>
+                                {% endif %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% empty %}
+            <p class="muted">Nenhuma venda registrada.</p>
+        {% endfor %}
+    </div>
+{% endblock %}
+

@@ -1,0 +1,309 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SE ORGANIZA</title>
+    <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+    <style>
+        :root {
+            --bg: linear-gradient(180deg, #050505 0%, #10131a 100%);
+            --panel: rgba(255, 255, 255, 0.06);
+            --panel-line: rgba(255, 255, 255, 0.08);
+            --text: #ffffff;
+            --muted: #d3d8e2;
+            --muted-strong: #c3cad7;
+            --primary: #4169E1;
+            --primary-hover: #3152a1;
+        }
+
+        html[data-theme="light"] {
+            --bg: linear-gradient(180deg, #edf4ff 0%, #f8fbff 100%);
+            --panel: rgba(255, 255, 255, 0.92);
+            --panel-line: rgba(65, 105, 225, 0.14);
+            --text: #102033;
+            --muted: #4f5f73;
+            --muted-strong: #5f6f83;
+            --primary: #4169E1;
+            --primary-hover: #3152a1;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: Arial, sans-serif;
+            margin: 0;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+        .page {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 32px 20px 48px;
+        }
+        .topbar {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 18px;
+        }
+        .hero {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        .hero .brand-line {
+            margin: 0 0 10px;
+            font-size: clamp(20px, 2.6vw, 30px);
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            color: var(--text);
+        }
+        .hero img {
+            max-width: 240px;
+            width: 100%;
+        }
+        .hero p {
+            color: var(--muted-strong);
+            margin-top: 12px;
+            font-size: 20px;
+        }
+        .grid.operations {
+            display: grid;
+            gap: 18px;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        }
+        .grid.config-section {
+            display: grid;
+            gap: 18px;
+            grid-template-columns: minmax(260px, 420px);
+            justify-content: center;
+            margin-top: 18px;
+        }
+        .card {
+            background-color: var(--panel);
+            border: 1px solid var(--panel-line);
+            border-radius: 18px;
+            padding: 28px;
+            min-height: 330px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-align: center;
+        }
+        .card h2 {
+            margin: 0 0 18px;
+            font-size: 30px;
+        }
+        .card p {
+            color: var(--muted);
+            font-size: 18px;
+            line-height: 1.65;
+            margin: 0 auto 24px;
+            max-width: 320px;
+        }
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+        }
+        button {
+            background-color: var(--primary);
+            color: #ffffff;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            min-width: 190px;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+        .theme-toggle {
+            min-width: 160px;
+        }
+        .help-wrap {
+            margin-top: 28px;
+            text-align: center;
+        }
+        .help-toggle {
+            min-width: 0;
+            padding: 10px 18px;
+            font-size: 13px;
+        }
+        .help-box {
+            display: none;
+            max-width: 860px;
+            margin: 16px auto 0;
+            padding: 20px;
+            text-align: left;
+            background: var(--panel);
+            border: 1px solid var(--panel-line);
+            border-radius: 16px;
+        }
+        .help-box.open {
+            display: block;
+        }
+        .help-box h3 {
+            margin-top: 0;
+        }
+        .help-box ul {
+            margin: 0;
+            padding-left: 20px;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+        @media (max-width: 700px) {
+            .card {
+                min-height: auto;
+            }
+            .card h2 {
+                font-size: 26px;
+            }
+            .card p {
+                font-size: 16px;
+            }
+            .hero p {
+                font-size: 17px;
+            }
+        }
+    </style>
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('seorganiza-theme');
+            const theme = savedTheme === 'light' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+
+        function seOrganizaToggleTheme() {
+            const root = document.documentElement;
+            const currentTheme = root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+            const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', nextTheme);
+            localStorage.setItem('seorganiza-theme', nextTheme);
+
+            const button = document.getElementById('theme-toggle-button');
+            if (button) {
+                button.textContent = nextTheme === 'dark' ? 'TEMA CLARO' : 'TEMA ESCURO';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const button = document.getElementById('theme-toggle-button');
+            if (button) {
+                const currentTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+                button.textContent = currentTheme === 'dark' ? 'TEMA CLARO' : 'TEMA ESCURO';
+            }
+        });
+    </script>
+</head>
+<body>
+    <div class="page">
+        <div class="topbar">
+            <button type="button" id="theme-toggle-button" class="theme-toggle" onclick="seOrganizaToggleTheme()">TEMA CLARO</button>
+        </div>
+        <div class="hero">
+            <img src="{% static 'images/seorganiza.jpg' %}" alt="SE ORGANIZA">
+            <p class="brand-line">Organize, controle e evolua seu negócio com praticidade.</p>
+            <p>Painel central para estoque, vendas, serviços, usuários, estabelecimento e indicadores do negócio.</p>
+        </div>
+
+        {% if user.is_authenticated %}
+            <div class="grid operations">
+                <div class="card">
+                    <div>
+                        <h2>Vendas</h2>
+                        <p>Monte a venda em andamento, leia código de barras, acompanhe o total e finalize com nota pronta para imprimir.</p>
+                    </div>
+                    <div class="actions">
+                        <a href="{% url 'realizar_venda' %}"><button>VENDER</button></a>
+                        <a href="{% url 'vendas_concluidas' %}"><button>VENDAS CONCLUÍDAS</button></a>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div>
+                        <h2>Produtos</h2>
+                        <p>Cadastre itens com descrição e código de barras, pesquise rapidamente e acompanhe o estoque organizado.</p>
+                    </div>
+                    <div class="actions">
+                        {% if not is_limited_user %}
+                            <a href="{% url 'cadastrar_produto' %}"><button>CADASTRAR</button></a>
+                        {% endif %}
+                        <a href="{% url 'buscar_produto' %}"><button>BUSCAR</button></a>
+                        {% if not is_limited_user %}
+                            <a href="{% url 'listar_produto' %}"><button>ESTOQUE</button></a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div>
+                        <h2>Serviços</h2>
+                        <p>Adicione serviços em lista, finalize com nota de impressão e acompanhe o histórico por usuário e período.</p>
+                    </div>
+                    <div class="actions">
+                        <a href="{% url 'servico:Servico' %}"><button>NOVO SERVIÇO</button></a>
+                        <a href="{% url 'servico:Lista_servico' %}"><button>LISTAR</button></a>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="grid config-section">
+                <div class="card">
+                    <div>
+                        <h2>Configurações e Informações</h2>
+                        <p>Reúne usuários, anotações, dados do estabelecimento e os painéis de estatísticas do sistema em um único lugar.</p>
+                    </div>
+                    <div class="actions">
+                        <a href="{% url 'usuarios:user_menu' %}"><button>USUÁRIOS</button></a>
+                        <a href="{% url 'anotacoes' %}"><button>ANOTAÇÕES</button></a>
+                        {% if user.is_superuser %}
+                            <a href="{% url 'configuracao_estabelecimento' %}"><button>ESTABELECIMENTO</button></a>
+                        {% endif %}
+                        {% if not is_limited_user %}
+                            <a href="{% url 'menu_estatisticas' %}"><button>ESTATÍSTICAS</button></a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="card" style="max-width:520px;margin:0 auto;">
+                <div>
+                    <h2>Acesso</h2>
+                    <p>Entre no sistema para usar vendas, serviços, produtos e as configurações do negócio.</p>
+                </div>
+                <div class="actions">
+                    <a href="{% url 'usuarios:login' %}"><button>FAZER LOGIN</button></a>
+                    <a href="{% url 'cadastro_empresa' %}"><button>CADASTRAR EMPRESA</button></a>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="help-wrap">
+            <button type="button" class="help-toggle" onclick="document.getElementById('ajuda-sistema').classList.toggle('open');">
+                AJUDA
+            </button>
+            <div id="ajuda-sistema" class="help-box">
+                <h3>Funcionalidades do programa</h3>
+                <ul>
+                    <li><strong>Vendas:</strong> monte a venda, use código de barras, finalize e abra a nota.</li>
+                    <li><strong>Vendas concluídas:</strong> consulte o histórico, visualize notas e, para administradores, cancele vendas.</li>
+                    <li><strong>Produtos:</strong> cadastre, busque, altere, venda e exclua itens do estoque.</li>
+                    <li><strong>Estoque:</strong> veja todos os produtos, acompanhe baixo estoque e localize itens pela busca rápida.</li>
+                    <li><strong>Catálogo:</strong> acesse pelo estoque, compartilhe um link público com clientes sem exigir cadastro, mostre apenas produtos com estoque disponível.</li>
+                    <li><strong>Serviços:</strong> registre serviços, acompanhe listas e gere notas.</li>
+                    <li><strong>Usuários:</strong> administre acessos e recupere contas quando necessário.</li>
+                    <li><strong>Anotações:</strong> crie cards editáveis para lembretes, recados e listas, com salvamento na sua conta.</li>
+                    <li><strong>Estabelecimento:</strong> atualize os dados da empresa exibidos no sistema e nas notas.</li>
+                    <li><strong>Estatísticas:</strong> acompanhe indicadores de vendas, serviços, crescimento mensal, anual e resultados globais.</li>
+                </ul>
+
+            </div>
+            <h6>Criado por Erik Douglas</h6>
+        </div>
+    </div>
+</body>
+</html>

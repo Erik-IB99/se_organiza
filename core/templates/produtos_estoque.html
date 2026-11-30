@@ -1,0 +1,53 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Baixo Estoque{% endblock %}
+{% block page_title %}Produtos com Baixo Estoque{% endblock %}
+{% block page_subtitle %}Itens com quantidade igual ou inferior a 5 para acompanhamento rápido de reposição.{% endblock %}
+
+{% block top_actions %}
+    <a href="{% url 'listar_produto' %}" class="button secondary">ESTOQUE COMPLETO</a>
+    <a href="{% url 'catalogo' %}" class="button secondary">CATÁLOGO</a>
+{% endblock %}
+
+{% block content %}
+    <div class="panel">
+        <h2 style="margin-top:0;">Resumo Geral</h2>
+        <div class="message warning">Total de produtos em alerta: {{ produtos_baixo_estoque|length }}</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Produto</th>
+                    <th>Código de Barras</th>
+                    <th>Quantidade</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for produto in produtos_baixo_estoque %}
+                    <tr>
+                        <td>{{ produto.nome }}</td>
+                        <td>{{ produto.codigo_barras|default:"Não cadastrado" }}</td>
+                        <td>{{ produto.quantidade }}</td>
+                        <td>
+                            <form method="post" action="{% url 'deletar_produto' produto.id %}" onsubmit="return confirm('Tem certeza que deseja excluir este produto do estoque?');">
+                                {% csrf_token %}
+                                <button type="submit" class="danger">EXCLUIR</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4">Nenhum produto com baixo estoque.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="grid cards">
+        <div class="card"><h3>Quantidade 0</h3><p class="metric">{{ produtos_0|length }}</p></div>
+        <div class="card"><h3>Quantidade 1</h3><p class="metric">{{ produtos_1|length }}</p></div>
+        <div class="card"><h3>Quantidade 2</h3><p class="metric">{{ produtos_2|length }}</p></div>
+        <div class="card"><h3>Quantidade 3</h3><p class="metric">{{ produtos_3|length }}</p></div>
+        <div class="card"><h3>Quantidade 4</h3><p class="metric">{{ produtos_4|length }}</p></div>
+        <div class="card"><h3>Quantidade 5</h3><p class="metric">{{ produtos_5|length }}</p></div>
+    </div>
+{% endblock %}

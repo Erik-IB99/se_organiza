@@ -1,0 +1,182 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Nota da Venda #{{ venda.numero_venda|default:venda.id }}{% endblock %}
+{% block page_title %}Nota da Venda #{{ venda.numero_venda|default:venda.id }}{% endblock %}
+{% block page_subtitle %}Comprovante visual da venda com dados do estabelecimento, cliente e itens vendidos.{% endblock %}
+
+{% block extra_head %}
+    <style>
+        .receipt-header {
+            display: grid;
+            gap: 18px;
+            grid-template-columns: 1.2fr 0.8fr;
+            margin-bottom: 18px;
+        }
+
+        .receipt-block {
+            background: var(--panel-2);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 18px;
+        }
+
+        .receipt-block p {
+            margin: 6px 0;
+        }
+
+        .establishment-summary {
+            display: grid;
+            gap: 16px;
+            grid-template-columns: auto 1fr;
+            align-items: start;
+        }
+
+        .establishment-logo {
+            width: 96px;
+            height: 96px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: #ffffff;
+            border: 1px solid var(--line);
+            padding: 6px;
+        }
+
+        @media print {
+            body {
+                background: #ffffff;
+                color: #000000;
+            }
+
+            .page-header,
+            .actions-bar {
+                display: none;
+            }
+
+            .page-shell {
+                max-width: none;
+                padding: 0;
+            }
+
+            .panel,
+            .card,
+            .receipt-block {
+                box-shadow: none;
+                border-color: #cccccc;
+                color: #000000;
+                background: #ffffff;
+            }
+
+            th {
+                background: #efefef;
+                color: #000000;
+            }
+        }
+
+        @media (max-width: 840px) {
+            .receipt-header {
+                grid-template-columns: 1fr;
+            }
+
+            .establishment-summary {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block top_actions %}
+    <button onclick="window.print()">IMPRIMIR NOTA</button>
+    <a href="{% url 'realizar_venda' %}" class="button secondary">NOVA VENDA</a>
+    <a href="{% url 'estatisticas_vendas' %}" class="button secondary">VENDAS CONCLUÍDAS</a>
+{% endblock %}
+
+{% block content %}
+    <div class="panel">
+        <div class="receipt-header">
+            <div class="receipt-block">
+                <h2 style="margin-top:0;">Estabelecimento</h2>
+                {% if configuracao_estabelecimento %}
+                    <div class="establishment-summary">
+                        {% if configuracao_estabelecimento.emblema %}
+                            <img class="establishment-logo" src="{{ configuracao_estabelecimento.emblema.url }}" alt="Emblema de {{ configuracao_estabelecimento.nome }}">
+                        {% endif %}
+                        <div>
+                            <p><strong>{{ configuracao_estabelecimento.nome }}</strong></p>
+                            {% if configuracao_estabelecimento.documento %}<p>Documento: {{ configuracao_estabelecimento.documento }}</p>{% endif %}
+                            {% if configuracao_estabelecimento.telefone %}<p>Telefone: {{ configuracao_estabelecimento.telefone }}</p>{% endif %}
+                            {% if configuracao_estabelecimento.email %}<p>E-mail: {{ configuracao_estabelecimento.email }}</p>{% endif %}
+                            {% if configuracao_estabelecimento.endereco %}<p>Endereço: {{ configuracao_estabelecimento.endereco }}</p>{% endif %}
+                            {% if configuracao_estabelecimento.cidade_estado %}<p>{{ configuracao_estabelecimento.cidade_estado }}</p>{% endif %}
+                            {% if configuracao_estabelecimento.observacoes %}<p>{{ configuracao_estabelecimento.observacoes }}</p>{% endif %}
+                        </div>
+                    </div>
+                {% else %}
+                    <p class="muted">Configure os dados do estabelecimento para personalizar este cabeçalho.</p>
+                {% endif %}
+            </div>
+            <div class="receipt-block">
+                <h2 style="margin-top:0;">Dados da Venda</h2>
+                <p><strong>Número da venda:</strong> #{{ venda.numero_venda|default:venda.id }}</p>
+                <p><strong>Data:</strong> {{ venda.data_venda|date:"d/m/Y" }}</p>
+                <p><strong>Nome do vendedor:</strong>
+                    {% if venda.vendedor_nome %}
+                        {{ venda.vendedor_nome }}
+                    {% elif venda.user %}
+                        {{ venda.user.username }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </p>
+                {% if venda.cliente_nome or venda.cliente_documento or venda.cliente_contato %}
+                    <hr style="border-color:var(--line);margin:14px 0;">
+                    <p><strong>Cliente</strong></p>
+                    {% if venda.cliente_nome %}<p>Nome: {{ venda.cliente_nome }}</p>{% endif %}
+                    {% if venda.cliente_documento %}<p>CPF/CNPJ: {{ venda.cliente_documento }}</p>{% endif %}
+                    {% if venda.cliente_contato %}<p>Contato: {{ venda.cliente_contato }}</p>{% endif %}
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="grid cards" style="margin-bottom:18px;">
+            <div class="card">
+                <h3>Itens</h3>
+                <p class="metric">{{ vendas_relacionadas|length }}</p>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Produto</th>
+                    <th>Código de Barras</th>
+                    <th>Quantidade</th>
+                    <th>Valor Unitário</th>
+                    <th>Valor Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in vendas_relacionadas %}
+                    <tr>
+                        <td>{{ item.produto.nome }}</td>
+                        <td>{{ item.produto.codigo_barras|default:"Não cadastrado" }}</td>
+                        <td>{{ item.quantidade }}</td>
+                        <td>R$ {{ item.produto.valor|floatformat:2 }}</td>
+                        <td>R$ {{ item.valor_total|floatformat:2 }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="card" style="margin-top:18px;">
+            <h3 style="margin:0 0 8px;">Total</h3>
+            {% if desconto_valor and desconto_valor > 0 %}
+                <p class="muted" style="margin:0 0 8px;">
+                    Subtotal: R$ {{ total_bruto|floatformat:2 }}<br>
+                    Desconto{% if desconto_percentual %} ({{ desconto_percentual|floatformat:2 }}%){% endif %}: R$ {{ desconto_valor|floatformat:2 }}
+                </p>
+            {% endif %}
+            <p class="metric">R$ {{ total_venda|floatformat:2 }}</p>
+        </div>
+    </div>
+{% endblock %}
+

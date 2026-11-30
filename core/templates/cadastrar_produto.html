@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Cadastrar Produto{% endblock %}
+{% block page_title %}Cadastrar Produto{% endblock %}
+{% block page_subtitle %}Adicione um novo item ao estoque com descrição, foto e código de barras.{% endblock %}
+
+{% block top_actions %}
+    <a href="{% url 'buscar_produto' %}" class="button secondary">BUSCAR PRODUTOS</a>
+{% endblock %}
+
+{% block content %}
+    <div class="panel" style="max-width:760px;margin:0 auto;">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="inline-actions">
+                <button type="submit" class="success">CADASTRAR PRODUTO</button>
+                <a href="{% url 'listar_produto' %}" class="button secondary">VER ESTOQUE</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

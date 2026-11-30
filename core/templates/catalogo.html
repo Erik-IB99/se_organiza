@@ -1,0 +1,604 @@
+{% extends "base.html" %}
+
+{% block title %}Catálogo{% endblock %}
+{% block page_title %}Catálogo da Loja{% endblock %}
+{% block page_subtitle %}{% if not publico %}Visualize os produtos disponíveis ou imprima o catálogo com o cabeçalho da empresa.{% endif %}{% endblock %}
+
+{% block top_actions %}
+    {% if can_manage_catalogo %}
+        <div class="catalogo-toolbar no-print">
+            <label for="itens-por-folha">Itens por folha</label>
+            <select id="itens-por-folha">
+                <option value="6">6 produtos</option>
+                <option value="9" selected>9 produtos</option>
+                <option value="12">12 produtos</option>
+            </select>
+            <button type="button" class="button" onclick="seOrganizaImprimirCatalogo()">IMPRIMIR CATÁLOGO</button>
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block home_action %}
+    {% if not publico %}
+        {{ block.super }}
+    {% endif %}
+{% endblock %}
+
+{% block extra_head %}
+    <style>
+        {% if publico %}
+            .title-wrap p {
+                display: none;
+            }
+        {% endif %}
+
+        .catalogo-cabecalho {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            align-items: center;
+            justify-items: center;
+            text-align: center;
+        }
+
+        .catalogo-emblema {
+            width: 92px;
+            height: 92px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: var(--panel-2);
+            object-fit: contain;
+            padding: 6px;
+        }
+
+        .catalogo-emblema-placeholder {
+            display: grid;
+            place-items: center;
+            color: var(--muted);
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .catalogo-dados h2 {
+            margin: 0 0 6px;
+            font-size: 24px;
+        }
+
+        .catalogo-dados p {
+            margin: 3px 0;
+            color: var(--muted);
+        }
+
+        .catalogo-share {
+            display: grid;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .catalogo-share-box {
+            display: grid;
+            gap: 10px;
+        }
+
+        .catalogo-share-box label {
+            font-weight: 700;
+        }
+
+        .catalogo-link-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .catalogo-link-row input {
+            width: 100%;
+        }
+
+        .catalogo-toolbar {
+            display: grid;
+            grid-template-columns: auto auto auto;
+            gap: 10px;
+            align-items: end;
+        }
+
+        .catalogo-toolbar label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .catalogo-grade {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+        }
+
+        .catalogo-produto {
+            display: grid;
+            grid-template-rows: 180px auto;
+            gap: 14px;
+            padding: 14px;
+        }
+
+        .catalogo-foto {
+            width: 100%;
+            height: 180px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background: var(--bg-soft);
+            object-fit: contain;
+            padding: 8px;
+        }
+
+        .catalogo-sem-foto {
+            display: grid;
+            place-items: center;
+            color: var(--muted);
+            text-align: center;
+            padding: 12px;
+        }
+
+        .catalogo-produto h3 {
+            margin: 0 0 8px;
+            font-size: 18px;
+            line-height: 1.25;
+        }
+
+        .catalogo-preco {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--success);
+        }
+
+        .catalogo-descricao {
+            margin: 8px 0 0;
+            color: var(--muted);
+            line-height: 1.45;
+        }
+
+        .catalogo-print-layout {
+            display: none;
+        }
+
+        .catalogo-print-page {
+            display: grid;
+            grid-template-rows: auto minmax(0, 1fr);
+            padding: 0;
+            height: 277mm;
+            overflow: hidden;
+        }
+
+        .catalogo-print-page:not(:last-child) {
+            break-after: page;
+            page-break-after: always;
+        }
+
+        .catalogo-print-page:last-child {
+            break-after: auto;
+            page-break-after: auto;
+        }
+
+        .catalogo-print-header {
+            display: grid;
+            grid-template-columns: 46px 1fr;
+            gap: 10px;
+            align-items: center;
+            padding: 0 0 6px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #cfcfcf;
+            color: #1f1f1f;
+        }
+
+        .catalogo-print-header img,
+        .catalogo-print-header .catalogo-emblema {
+            width: 42px;
+            height: 42px;
+            object-fit: contain;
+            border-radius: 8px;
+            border: 1px solid #d7d7d7;
+            background: #ffffff;
+            padding: 3px;
+        }
+
+        .catalogo-print-header h2 {
+            margin: 0 0 2px;
+            font-size: 15px;
+            line-height: 1.15;
+        }
+
+        .catalogo-print-header p {
+            margin: 1px 0;
+            color: #4d4d4d;
+            font-size: 9px;
+            line-height: 1.2;
+        }
+
+        .catalogo-print-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px 8px;
+            align-items: center;
+        }
+
+        .catalogo-print-meta span {
+            white-space: nowrap;
+        }
+
+        .catalogo-print-grid {
+            display: grid;
+            gap: 8px;
+            min-height: 0;
+        }
+
+        .catalogo-print-grid[data-layout="6"] {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-rows: repeat(3, minmax(0, 1fr));
+        }
+
+        .catalogo-print-grid[data-layout="9"] {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-rows: repeat(3, minmax(0, 1fr));
+        }
+
+        .catalogo-print-grid[data-layout="12"] {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-rows: repeat(4, minmax(0, 1fr));
+        }
+
+        .catalogo-print-card {
+            display: grid;
+            grid-template-rows: minmax(0, 1fr) auto auto auto;
+            gap: 6px;
+            padding: 8px;
+            border: 1px solid #d8d8d8;
+            border-radius: 8px;
+            background: #ffffff;
+            height: 100%;
+            min-height: 0;
+            overflow: hidden;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .catalogo-print-card img,
+        .catalogo-print-foto {
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            object-fit: contain;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+            background: #f8f8f8;
+        }
+
+        .catalogo-print-sem-foto {
+            display: grid;
+            place-items: center;
+            color: #666666;
+            text-align: center;
+            font-size: 11px;
+        }
+
+        .catalogo-print-card h3 {
+            margin: 0;
+            font-size: 12px;
+            line-height: 1.25;
+        }
+
+        .catalogo-print-card .preco {
+            margin: 0;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .catalogo-print-card .descricao {
+            margin: 0;
+            font-size: 10px;
+            line-height: 1.35;
+            color: #4d4d4d;
+            max-height: 2.7em;
+            overflow: hidden;
+        }
+
+        .catalogo-print-empty {
+            padding: 16px;
+            border: 1px dashed #c4c4c4;
+            border-radius: 10px;
+            text-align: center;
+            color: #4d4d4d;
+        }
+
+        @media (max-width: 720px) {
+            .catalogo-cabecalho {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .catalogo-emblema {
+                margin: 0 auto;
+            }
+
+            .catalogo-toolbar {
+                grid-template-columns: 1fr;
+            }
+
+            .catalogo-link-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media print {
+            @page {
+                size: A4;
+                margin: 10mm;
+            }
+
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+
+            .page-shell {
+                max-width: none;
+                padding: 0;
+            }
+
+            .page-header,
+            .no-print,
+            .catalogo-share,
+            .catalogo-visualizacao {
+                display: none !important;
+            }
+
+            .catalogo-print-layout {
+                display: block !important;
+            }
+        }
+    </style>
+    <script>
+        function seOrganizaCopiarCatalogo() {
+            const campo = document.getElementById('catalogo-publico-url');
+            if (!campo) {
+                return;
+            }
+
+            campo.select();
+            campo.setSelectionRange(0, campo.value.length);
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(campo.value).catch(function() {
+                    document.execCommand('copy');
+                });
+                return;
+            }
+
+            document.execCommand('copy');
+        }
+
+        function seOrganizaMontarPaginaImpressao(produtos, layout, indicePagina, totalPaginas) {
+            const pagina = document.createElement('section');
+            pagina.className = 'catalogo-print-page';
+
+            const cabecalhoTemplate = document.getElementById('catalogo-print-header-template');
+            if (cabecalhoTemplate) {
+                const cabecalho = cabecalhoTemplate.content.firstElementChild.cloneNode(true);
+                const paginaInfo = document.createElement('p');
+                paginaInfo.innerHTML = '<strong>Página</strong> ' + indicePagina + ' de ' + totalPaginas;
+                cabecalho.querySelector('.catalogo-print-info').appendChild(paginaInfo);
+                pagina.appendChild(cabecalho);
+            }
+
+            const grade = document.createElement('div');
+            grade.className = 'catalogo-print-grid';
+            grade.dataset.layout = String(layout);
+
+            produtos.forEach(function(produtoCard) {
+                const card = document.createElement('article');
+                card.className = 'catalogo-print-card';
+
+                const imagemOriginal = produtoCard.querySelector('img.catalogo-foto');
+                if (imagemOriginal) {
+                    const imagem = document.createElement('img');
+                    imagem.src = imagemOriginal.src;
+                    imagem.alt = imagemOriginal.alt || '';
+                    card.appendChild(imagem);
+                } else {
+                    const semFoto = document.createElement('div');
+                    semFoto.className = 'catalogo-print-foto catalogo-print-sem-foto';
+                    semFoto.textContent = 'Produto sem foto';
+                    card.appendChild(semFoto);
+                }
+
+                const nome = document.createElement('h3');
+                nome.textContent = produtoCard.dataset.nome || '';
+                card.appendChild(nome);
+
+                const preco = document.createElement('p');
+                preco.className = 'preco';
+                preco.textContent = produtoCard.dataset.preco || '';
+                card.appendChild(preco);
+
+                const descricao = produtoCard.dataset.descricao || '';
+                if (descricao) {
+                    const texto = document.createElement('p');
+                    texto.className = 'descricao';
+                    texto.textContent = descricao;
+                    card.appendChild(texto);
+                }
+
+                grade.appendChild(card);
+            });
+
+            pagina.appendChild(grade);
+            return pagina;
+        }
+
+        function seOrganizaAguardarImagens(container) {
+            const imagens = Array.from(container.querySelectorAll('img'));
+            const pendentes = imagens.filter(function(imagem) {
+                return !imagem.complete;
+            }).map(function(imagem) {
+                return new Promise(function(resolve) {
+                    imagem.addEventListener('load', resolve, { once: true });
+                    imagem.addEventListener('error', resolve, { once: true });
+                });
+            });
+
+            return Promise.all(pendentes);
+        }
+
+        function seOrganizaImprimirCatalogo() {
+            const seletor = document.getElementById('itens-por-folha');
+            const layout = seletor ? parseInt(seletor.value, 10) : 9;
+            const produtos = Array.from(document.querySelectorAll('#catalogo-visualizacao .catalogo-produto'));
+            const container = document.getElementById('catalogo-print-layout');
+
+            if (!container) {
+                window.print();
+                return;
+            }
+
+            container.innerHTML = '';
+
+            if (!produtos.length) {
+                const vazio = document.createElement('section');
+                vazio.className = 'catalogo-print-page';
+                vazio.innerHTML = '<div class="catalogo-print-empty">Nenhum produto disponível para impressão.</div>';
+                container.appendChild(vazio);
+            } else {
+                const totalPaginas = Math.ceil(produtos.length / layout);
+                produtos.forEach(function(_, index) {
+                    if (index % layout === 0) {
+                        const paginaProdutos = produtos.slice(index, index + layout);
+                        const pagina = seOrganizaMontarPaginaImpressao(
+                            paginaProdutos,
+                            layout,
+                            (index / layout) + 1,
+                            totalPaginas
+                        );
+                        container.appendChild(pagina);
+                    }
+                });
+            }
+
+            seOrganizaAguardarImagens(container).then(function() {
+                window.requestAnimationFrame(function() {
+                    window.print();
+                });
+            });
+        }
+    </script>
+{% endblock %}
+
+{% block content %}
+    {% if can_manage_catalogo %}
+        <div class="panel catalogo-share no-print">
+            <div class="catalogo-share-box">
+                <label for="catalogo-publico-url">Link público do catálogo</label>
+                <div class="catalogo-link-row">
+                    <input type="text" id="catalogo-publico-url" value="{{ catalogo_publico_url }}" readonly>
+                    <button type="button" class="button secondary" onclick="seOrganizaCopiarCatalogo()">COPIAR LINK</button>
+                </div>
+                <p class="muted">Envie este link para os clientes. Ele abre o catálogo sem necessidade de cadastro.</p>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="panel catalogo-visualizacao" id="catalogo-visualizacao">
+        <div class="panel catalogo-cabecalho" style="margin-bottom:14px;padding:16px;">
+            {% if configuracao_estabelecimento.emblema %}
+                <img class="catalogo-emblema" src="{{ configuracao_estabelecimento.emblema.url }}" alt="Emblema de {{ configuracao_estabelecimento.nome }}">
+            {% else %}
+                <div class="catalogo-emblema catalogo-emblema-placeholder">Sem emblema</div>
+            {% endif %}
+
+            <div class="catalogo-dados">
+                <h2>{{ configuracao_estabelecimento.nome }}</h2>
+                {% if configuracao_estabelecimento.documento %}
+                    <p><strong>Documento:</strong> {{ configuracao_estabelecimento.documento }}</p>
+                {% endif %}
+                {% if configuracao_estabelecimento.telefone %}
+                    <p><strong>Telefone:</strong> {{ configuracao_estabelecimento.telefone }}</p>
+                {% endif %}
+                {% if configuracao_estabelecimento.email %}
+                    <p><strong>Email:</strong> {{ configuracao_estabelecimento.email }}</p>
+                {% endif %}
+                {% if configuracao_estabelecimento.endereco %}
+                    <p><strong>Endereço:</strong> {{ configuracao_estabelecimento.endereco }}</p>
+                {% endif %}
+                {% if configuracao_estabelecimento.cidade_estado %}
+                    <p><strong>Cidade/Estado:</strong> {{ configuracao_estabelecimento.cidade_estado }}</p>
+                {% endif %}
+                {% if configuracao_estabelecimento.observacoes %}
+                    <p>{{ configuracao_estabelecimento.observacoes }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="panel">
+            {% if mensagem %}
+                <p class="muted">{{ mensagem }}</p>
+            {% else %}
+                <div class="catalogo-grade">
+                    {% for produto in produtos %}
+                        <article
+                            class="card catalogo-produto"
+                            data-nome="{{ produto.nome|escape }}"
+                            data-preco="R$ {{ produto.valor|floatformat:2 }}"
+                            data-descricao="{{ produto.descricao|default:''|escape }}"
+                        >
+                            {% if produto.foto %}
+                                <img class="catalogo-foto" src="{{ produto.foto.url }}" alt="{{ produto.nome }}">
+                            {% else %}
+                                <div class="catalogo-foto catalogo-sem-foto">Produto sem foto</div>
+                            {% endif %}
+
+                            <div>
+                                <h3>{{ produto.nome }}</h3>
+                                <p class="catalogo-preco">R$ {{ produto.valor|floatformat:2 }}</p>
+                                {% if produto.descricao %}
+                                    <p class="catalogo-descricao">{{ produto.descricao }}</p>
+                                {% endif %}
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <template id="catalogo-print-header-template">
+        <header class="catalogo-print-header">
+            {% if configuracao_estabelecimento.emblema %}
+                <img src="{{ configuracao_estabelecimento.emblema.url }}" alt="Emblema de {{ configuracao_estabelecimento.nome }}">
+            {% else %}
+                <div class="catalogo-emblema catalogo-emblema-placeholder">Logo</div>
+            {% endif %}
+            <div class="catalogo-print-info">
+                <h2>{{ configuracao_estabelecimento.nome }}</h2>
+                <p class="catalogo-print-meta">
+                    {% if configuracao_estabelecimento.telefone %}
+                        <span>{{ configuracao_estabelecimento.telefone }}</span>
+                    {% endif %}
+                    {% if configuracao_estabelecimento.email %}
+                        <span>{{ configuracao_estabelecimento.email }}</span>
+                    {% endif %}
+                    {% if configuracao_estabelecimento.documento %}
+                        <span>Doc: {{ configuracao_estabelecimento.documento }}</span>
+                    {% endif %}
+                </p>
+                {% if configuracao_estabelecimento.endereco or configuracao_estabelecimento.cidade_estado %}
+                    <p>
+                        {{ configuracao_estabelecimento.endereco }}
+                        {% if configuracao_estabelecimento.endereco and configuracao_estabelecimento.cidade_estado %} - {% endif %}
+                        {{ configuracao_estabelecimento.cidade_estado }}
+                    </p>
+                {% endif %}
+            </div>
+        </header>
+    </template>
+
+    <div class="catalogo-print-layout" id="catalogo-print-layout" aria-hidden="true"></div>
+{% endblock %}

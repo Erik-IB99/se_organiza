@@ -1,0 +1,451 @@
+﻿<!DOCTYPE html>
+<html lang="pt-br" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SE ORGANIZA{% endblock %}</title>
+    <style>
+        :root {
+            --bg: #000000;
+            --bg-soft: #111111;
+            --panel: #111111;
+            --panel-2: #1a1a1a;
+            --text: #ffffff;
+            --muted: #d0d0d0;
+            --line: rgba(255, 255, 255, 0.12);
+            --primary: #4169E1;
+            --primary-hover: #3152a1;
+            --danger: #d45555;
+            --success: #45b67a;
+            --warning: #d45555;
+            --shadow: 0 12px 24px rgba(0, 0, 0, 0.28);
+            --radius: 14px;
+        }
+
+        html[data-theme="light"] {
+            --bg: #f4f7fb;
+            --bg-soft: #e8eef6;
+            --panel: #ffffff;
+            --panel-2: #f8fbff;
+            --text: #102033;
+            --muted: #546274;
+            --line: rgba(16, 32, 51, 0.14);
+            --primary: #4169E1;
+            --primary-hover: #3152a1;
+            --danger: #c74848;
+            --success: #2f9d68;
+            --warning: #c74848;
+            --shadow: 0 14px 28px rgba(34, 57, 89, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Arial, sans-serif;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .page-shell {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 28px 18px 56px;
+        }
+
+        .page-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            margin-bottom: 22px;
+        }
+
+        .title-wrap h1 {
+            margin: 0 0 8px;
+            font-size: clamp(28px, 4vw, 36px);
+        }
+
+        .title-wrap p {
+            margin: 0;
+            color: var(--muted);
+            max-width: 760px;
+            line-height: 1.55;
+        }
+
+        .actions-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 22px;
+        }
+
+        .panel + .panel {
+            margin-top: 18px;
+        }
+
+        .grid {
+            display: grid;
+            gap: 18px;
+        }
+
+        .grid.cards {
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        }
+
+        .card {
+            background: var(--panel-2);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 18px;
+        }
+
+        .card h2, .card h3 {
+            margin-top: 0;
+        }
+
+        .metric {
+            font-size: 26px;
+            font-weight: 700;
+            margin: 12px 0 0;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .button,
+        button,
+        input[type="submit"] {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            line-height: 1.2;
+            transition: transform 0.15s ease, background 0.15s ease;
+            text-transform: uppercase;
+        }
+
+        .button:hover,
+        button:hover,
+        input[type="submit"]:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .button.secondary,
+        button.secondary,
+        input[type="submit"].secondary {
+            background: var(--primary);
+            border: 1px solid var(--primary);
+            color: white;
+        }
+
+        .button.danger,
+        button.danger {
+            background: var(--danger);
+        }
+
+        .button.success,
+        button.success {
+            background: var(--success);
+        }
+
+        form {
+            display: grid;
+            gap: 14px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--line);
+            background: var(--bg-soft);
+            color: var(--text);
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow: hidden;
+            border-radius: 14px;
+        }
+
+        th,
+        td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--line);
+            vertical-align: top;
+        }
+
+        th {
+            background: var(--bg-soft);
+            font-weight: 700;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .inline-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .message {
+            padding: 14px 16px;
+            border-radius: 12px;
+            margin: 10px 0 0;
+            border: 1px solid var(--line);
+        }
+
+        .message.error,
+        .message.warning {
+            background: #fff0f0;
+            border-color: #d45555;
+            color: #6f1111;
+        }
+
+        .message.success {
+            background: #eefbf3;
+            border-color: #45b67a;
+            color: #0f5130;
+        }
+
+        .split {
+            display: grid;
+            gap: 18px;
+            grid-template-columns: 1.1fr 0.9fr;
+        }
+
+        .stack {
+            display: grid;
+            gap: 14px;
+        }
+
+        .search-inline {
+            margin-bottom: 16px;
+        }
+
+        .menu-balloon {
+            background: linear-gradient(180deg, rgba(65, 105, 225, 0.16), rgba(17, 17, 17, 0.96));
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 18px;
+            padding: 22px;
+        }
+
+        .list-clean {
+            margin: 0;
+            padding-left: 18px;
+        }
+
+        .chart-box {
+            position: relative;
+            width: min(100%, 680px);
+            height: 360px;
+            margin: 0 auto;
+        }
+
+        .chart-box canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        @media (max-width: 840px) {
+            .split {
+                grid-template-columns: 1fr;
+            }
+
+            .page-header {
+                align-items: stretch;
+            }
+        }
+    </style>
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('seorganiza-theme');
+            const theme = savedTheme === 'light' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+
+        window.seOrganizaCharts = window.seOrganizaCharts || {};
+        window.seOrganizaValueLabelPlugin = {
+            id: 'valueLabel',
+            afterDraw(chart, args, pluginOptions) {
+                pluginOptions = pluginOptions || {};
+                if (pluginOptions.display === false) {
+                    return;
+                }
+
+                const inferFormatter = function(value, datasetLabel) {
+                    const labelText = String(datasetLabel || '').toLowerCase();
+                    const numericValue = Number(value);
+                    if (Number.isNaN(numericValue)) {
+                        return String(value);
+                    }
+
+                    if (labelText.includes('%') || labelText.includes('crescimento')) {
+                        return numericValue.toFixed(2) + '%';
+                    }
+
+                    return new Intl.NumberFormat('pt-BR', {
+                        style: 'currency',
+                        currency: 'BRL'
+                    }).format(numericValue);
+                };
+
+                const formatter = typeof pluginOptions.formatter === 'function'
+                    ? pluginOptions.formatter
+                    : function(value, dataset) {
+                        return inferFormatter(value, dataset?.label);
+                    };
+
+                const color = pluginOptions.color || '#ffffff';
+                const font = pluginOptions.font || '600 9px Arial';
+                const offset = pluginOptions.offset ?? 12;
+                const ctx = chart.ctx;
+
+                ctx.save();
+                ctx.fillStyle = color;
+                ctx.font = font;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+
+                chart.data.datasets.forEach(function(dataset, datasetIndex) {
+                    const meta = chart.getDatasetMeta(datasetIndex);
+                    if (meta.hidden || meta.type !== 'bar') {
+                        return;
+                    }
+
+                    meta.data.forEach(function(element, index) {
+                        const rawValue = dataset.data[index];
+                        if (rawValue === null || rawValue === undefined) {
+                            return;
+                        }
+
+                        const label = formatter(rawValue, dataset, index);
+                        const barTop = Math.min(element.y, element.base);
+                        const textY = Math.max(barTop - offset, 16);
+                        ctx.fillText(label, element.x, textY);
+                    });
+                });
+
+                ctx.restore();
+            }
+        };
+
+        window.seOrganizaRenderChart = function(canvasId, config) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas || typeof Chart === 'undefined') {
+                return null;
+            }
+
+            if (window.seOrganizaCharts[canvasId]) {
+                window.seOrganizaCharts[canvasId].destroy();
+            }
+
+            const customOptions = config.options || {};
+            const mergedPlugins = Object.assign({}, customOptions.plugins || {});
+            const mergedScales = Object.assign({}, customOptions.scales || {});
+            const datasets = ((config.data && config.data.datasets) || []).map(function(dataset) {
+                return Object.assign({ clip: false }, dataset);
+            });
+            const mergedYScale = Object.assign(
+                {
+                    grace: '25%'
+                },
+                mergedScales.y || {}
+            );
+
+            mergedScales.y = mergedYScale;
+            customOptions.plugins = mergedPlugins;
+            customOptions.scales = mergedScales;
+
+            const chart = new Chart(
+                canvas.getContext('2d'),
+                Object.assign({}, config, {
+                    data: Object.assign({}, config.data, { datasets: datasets }),
+                    plugins: [window.seOrganizaValueLabelPlugin].concat(config.plugins || []),
+                    options: Object.assign(
+                        {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            animation: false,
+                            resizeDelay: 200,
+                            layout: {
+                                padding: {
+                                    top: 48,
+                                }
+                            },
+                        },
+                        customOptions
+                    ),
+                })
+            );
+
+            window.seOrganizaCharts[canvasId] = chart;
+            return chart;
+        };
+
+        document.addEventListener('wheel', function(event) {
+            if (document.activeElement && document.activeElement.type === 'number') {
+                event.preventDefault();
+            }
+        }, { passive: false });
+
+    </script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="page-shell">
+        <div class="page-header">
+            <div class="title-wrap">
+                <h1>{% block page_title %}SE ORGANIZA{% endblock %}</h1>
+                <p>{% block page_subtitle %}Sistema de organização de estoque, vendas, serviços e usuários.{% endblock %}</p>
+            </div>
+            <div class="actions-bar">
+                {% block top_actions %}{% endblock %}
+                {% block home_action %}
+                    <a href="javascript:history.back()" class="button secondary">VOLTAR</a>
+                    <a href="{% url 'index' %}" class="button secondary">INÍCIO</a>
+                {% endblock %}
+            </div>
+        </div>
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

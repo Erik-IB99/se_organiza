@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Confirmar Exclusão{% endblock %}
+{% block page_title %}Confirmar Exclusão{% endblock %}
+{% block page_subtitle %}Revise a operação antes de remover definitivamente este registro.{% endblock %}
+
+{% block content %}
+    <div class="panel" style="max-width:640px;margin:0 auto;">
+        <p>Tem certeza de que deseja excluir <strong>{{ object }}</strong>?</p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="inline-actions">
+                <button type="submit" class="danger">CONFIRMAR EXCLUSÃO</button>
+                <a href="javascript:history.back()" class="button secondary">CANCELAR</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

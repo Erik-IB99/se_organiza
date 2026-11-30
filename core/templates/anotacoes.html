@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Anotações | SE ORGANIZA{% endblock %}
+{% block page_title %}Anotações{% endblock %}
+{% block page_subtitle %}Crie lembretes em cards editáveis e mantenha tudo salvo na sua conta, de forma parecida com um mural de notas.{% endblock %}
+
+{% block content %}
+<section class="panel" style="margin-bottom: 18px;" id="topo-anotacoes">
+    <div class="split" style="align-items: start;">
+        <div class="stack">
+            <div>
+                <h2 style="margin-top: 0;">Nova anotação</h2>
+                <p class="muted">Cada nota vira um card separado. Depois você pode abrir, editar, salvar de novo ou excluir quando quiser.</p>
+            </div>
+
+            {% if messages %}
+                <div class="stack" id="notifications-list">
+                    {% for message in messages %}
+                        <div class="message {{ message.tags }} note-notification">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="acao" value="criar">
+                <div>
+                    <label for="titulo">Título</label>
+                    <input type="text" id="titulo" name="titulo" maxlength="120" placeholder="Ex.: Itens para repor">
+                </div>
+                <div>
+                    <label for="conteudo">Conteúdo</label>
+                    <textarea id="conteudo" name="conteudo" placeholder="Escreva aqui sua anotação, checklist ou lembrete."></textarea>
+                </div>
+                <div class="inline-actions">
+                    <button type="submit">CRIAR ANOTAÇÃO</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top: 0;">Resumo</h3>
+            <p class="muted">
+                {% if anotacoes %}
+                    {% if anotacoes|length == 1 %}
+                        1 anotação salva na sua conta.
+                    {% else %}
+                        {{ anotacoes|length }} anotações salvas na sua conta.
+                    {% endif %}
+                {% else %}
+                    Nenhuma anotação salva ainda.
+                {% endif %}
+            </p>
+            <p class="muted">As alterações ficam gravadas no sistema, então você pode acessar de outro navegador ou computador usando o mesmo login.</p>
+        </div>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="page-header" style="margin-bottom: 18px;">
+        <div class="title-wrap">
+            <h2 style="margin: 0 0 8px;">Meus cards</h2>
+            <p class="muted">As notas mais recentes ficam primeiro, e cada card pode ser editado individualmente.</p>
+        </div>
+    </div>
+
+    {% if anotacoes %}
+        <div class="grid cards">
+            {% for anotacao in anotacoes %}
+                <article class="card" id="anotacao-{{ anotacao.id }}">
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="anotacao_id" value="{{ anotacao.id }}">
+                        <div style="display: grid; gap: 12px;">
+                            <div>
+                                <label for="titulo-{{ anotacao.id }}">Título</label>
+                                <input type="text" id="titulo-{{ anotacao.id }}" name="titulo" maxlength="120" value="{{ anotacao.titulo }}">
+                            </div>
+                            <div>
+                                <label for="conteudo-{{ anotacao.id }}">Conteúdo</label>
+                                <textarea id="conteudo-{{ anotacao.id }}" name="conteudo">{{ anotacao.conteudo }}</textarea>
+                            </div>
+                            <p class="muted" style="margin: 0;">
+                                Atualizada em {{ anotacao.atualizado_em|date:"d/m/Y H:i" }}
+                            </p>
+                            <div class="inline-actions">
+                                <button type="submit" name="acao" value="salvar">SALVAR</button>
+                                <button type="submit" name="acao" value="excluir" class="danger" onclick="return confirm('Deseja excluir esta anotação?');">EXCLUIR</button>
+                            </div>
+                        </div>
+                    </form>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="message">Você ainda não criou nenhuma anotação.</div>
+    {% endif %}
+</section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const notifications = document.querySelectorAll('.note-notification');
+        notifications.forEach(function(notification) {
+            window.setTimeout(function() {
+                notification.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateY(-4px)';
+                window.setTimeout(function() {
+                    notification.remove();
+                }, 250);
+            }, 3200);
+        });
+    });
+</script>
+{% endblock %}

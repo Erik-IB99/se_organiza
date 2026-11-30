@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}Estatisticas de Vendas{% endblock %}
+{% block page_title %}Estatisticas de Vendas{% endblock %}
+{% block page_subtitle %}Resumo de vendas, evolucao mensal, comparativo anual, estoque e produtos vendidos.{% endblock %}
+
+{% block extra_head %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block top_actions %}
+    <a href="{% url 'menu_estatisticas' %}" class="button secondary">MENU ESTATISTICAS</a>
+    <a href="{% url 'vendas_concluidas' %}" class="button secondary">VENDAS CONCLUIDAS</a>
+    <a href="{% url 'realizar_venda' %}" class="button">NOVA VENDA</a>
+{% endblock %}
+
+{% block content %}
+    <div class="panel" style="max-width:540px;">
+        <form method="get">
+            <label for="ano">Ano do relatorio</label>
+            <select name="ano" id="ano">
+                {% for ano_item in anos %}
+                    <option value="{{ ano_item }}" {% if ano_relatorio == ano_item %}selected{% endif %}>{{ ano_item }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit">ATUALIZAR ESTATISTICAS</button>
+        </form>
+    </div>
+
+    <div class="grid cards">
+        <div class="card"><h3>{{ rotulo_mes_atual }}</h3><p class="metric">R$ {{ valor_vendas_mes|floatformat:2 }}</p></div>
+        <div class="card"><h3>{{ rotulo_mes_anterior }}</h3><p class="metric">R$ {{ valor_vendas_mes_anterior|floatformat:2 }}</p></div>
+        <div class="card"><h3>Crescimento mensal</h3><p class="metric">{{ percentual_crescimento_mensal|floatformat:2 }}%</p></div>
+        <div class="card"><h3>Vendas em {{ ano_relatorio }}</h3><p class="metric">R$ {{ total_relatorio_ano|floatformat:2 }}</p></div>
+        <div class="card"><h3>Ano anterior</h3><p class="metric">R$ {{ total_relatorio_ano_anterior|floatformat:2 }}</p></div>
+        <div class="card"><h3>Crescimento anual</h3><p class="metric">{{ percentual_crescimento_relatorio_anual|floatformat:2 }}%</p></div>
+        <div class="card"><h3>Quantidade em estoque</h3><p class="metric">{{ quantidade_total_estoque|default:0 }}</p></div>
+        <div class="card"><h3>Valor total do estoque</h3><p class="metric">R$ {{ valor_total_estoque|floatformat:2 }}</p></div>
+    </div>
+
+    <div class="split">
+        <div class="panel">
+            <h2 style="margin-top:0;">Evolucao Mensal de {{ ano_relatorio }}</h2>
+            <div class="chart-box">
+                <canvas id="graficoVendasMensais"></canvas>
+            </div>
+        </div>
+        <div class="panel">
+            <h2 style="margin-top:0;">Comparativo Anual</h2>
+            <div class="chart-box">
+                <canvas id="graficoVendasAnuais"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="split">
+        <div class="panel">
+            <h2 style="margin-top:0;">Totais por Mes</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Mes</th>
+                        <th>Total de vendas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in vendas_mensais %}
+                        <tr>
+                            <td>{{ item.nome_mes }}</td>
+                            <td>R$ {{ item.total|floatformat:2 }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="2">Nenhuma venda encontrada.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="panel">
+            <h2 style="margin-top:0;">Resumo do Mes Atual</h2>
+            {% if top_produtos_mes %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Posicao</th>
+                            <th>Produto</th>
+                            <th>Quantidade vendida</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for produto in top_produtos_mes %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ produto.produto__nome }}</td>
+                                <td>{{ produto.quantidade_vendida }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="message warning">Nenhum produto vendido neste mes.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2 style="margin-top:0;">Vendas de {{ rotulo_mes_atual }}</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Produto</th>
+                    <th>Quantidade</th>
+                    <th>Vendedor</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for venda in produtos_vendidos %}
+                    <tr>
+                        <td>{{ venda.data_venda|date:"d/m/Y" }}</td>
+                        <td>{{ venda.produto.nome }}</td>
+                        <td>{{ venda.quantidade }}</td>
+                        <td>{{ venda.vendedor_nome|default:venda.user.username|default:"-" }}</td>
+                        <td>R$ {{ venda.valor_total|floatformat:2 }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5">Nenhuma venda registrada neste mes.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {{ grafico_mensal_labels|json_script:"grafico-vendas-mensal-labels" }}
+    {{ grafico_mensal_valores|json_script:"grafico-vendas-mensal-valores" }}
+    {{ grafico_anual_labels|json_script:"grafico-vendas-anual-labels" }}
+    {{ grafico_anual_valores|json_script:"grafico-vendas-anual-valores" }}
+    <script>
+        const vendasMensalLabels = JSON.parse(document.getElementById('grafico-vendas-mensal-labels').textContent);
+        const vendasMensalValores = JSON.parse(document.getElementById('grafico-vendas-mensal-valores').textContent);
+        const vendasAnualLabels = JSON.parse(document.getElementById('grafico-vendas-anual-labels').textContent);
+        const vendasAnualValores = JSON.parse(document.getElementById('grafico-vendas-anual-valores').textContent);
+
+        seOrganizaRenderChart('graficoVendasMensais', {
+            type: 'bar',
+            data: {
+                labels: vendasMensalLabels,
+                datasets: [{
+                    label: 'Vendas por mes',
+                    data: vendasMensalValores,
+                    backgroundColor: 'rgba(65, 105, 225, 0.68)',
+                    borderColor: 'rgba(65, 105, 225, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                plugins: {
+                    valueLabel: {
+                        formatter: function(value) {
+                            return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(value));
+                        }
+                    }
+                },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        seOrganizaRenderChart('graficoVendasAnuais', {
+            type: 'bar',
+            data: {
+                labels: vendasAnualLabels,
+                datasets: [{
+                    label: 'Total anual',
+                    data: vendasAnualValores,
+                    backgroundColor: 'rgba(69, 182, 122, 0.68)',
+                    borderColor: 'rgba(69, 182, 122, 1)',
+                    borderWidth: 1,
+                    maxBarThickness: 72
+                }]
+            },
+            options: {
+                plugins: {
+                    legend: { display: false },
+                    valueLabel: {
+                        formatter: function(value) {
+                            return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(value));
+                        }
+                    }
+                },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    </script>
+{% endblock %}

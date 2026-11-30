@@ -1,0 +1,34 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Produto{% endblock %}
+{% block page_title %}Detalhes do Produto{% endblock %}
+{% block page_subtitle %}Visualização detalhada do item cadastrado no estoque.{% endblock %}
+
+{% block top_actions %}
+    <a href="{% url 'modificar_produto' produto.id %}" class="button secondary">EDITAR</a>
+    <a href="{% url 'buscar_produto' %}" class="button secondary">BUSCAR</a>
+{% endblock %}
+
+{% block content %}
+    <div class="panel">
+        <div class="split">
+            <div>
+                <p><strong>ID:</strong> {{ produto.id }}</p>
+                <p><strong>Nome:</strong> {{ produto.nome }}</p>
+                <p><strong>Código de Barras:</strong> {{ produto.codigo_barras|default:"Não cadastrado" }}</p>
+                <p><strong>Valor:</strong> R$ {{ produto.valor|floatformat:2 }}</p>
+                <p><strong>Quantidade:</strong> {{ produto.quantidade }}</p>
+                <p><strong>Descrição:</strong> {{ produto.descricao|default:"Sem descrição." }}</p>
+            </div>
+            <div>
+                {% if produto.foto %}
+                    <img src="{{ produto.foto.url }}" alt="{{ produto.nome }}" style="max-width:100%;border-radius:16px;">
+                {% else %}
+                    <div class="card"><p class="muted">Produto sem foto cadastrada.</p></div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+

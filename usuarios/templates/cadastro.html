@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Cadastro de Usuário{% endblock %}
+{% block page_title %}Cadastro de Usuário{% endblock %}
+{% block page_subtitle %}Crie um novo usuário com dica da senha e arquivo automático de credenciais no Downloads.{% endblock %}
+
+{% block top_actions %}
+    <a href="{% url 'usuarios:listar_usuarios' %}" class="button secondary">LISTAR USUÁRIOS</a>
+    <a href="{% url 'usuarios:user_menu' %}" class="button secondary">MENU DO USUÁRIO</a>
+{% endblock %}
+
+{% block content %}
+    <div class="panel" style="max-width:640px;margin:0 auto;">
+        <div class="message success" style="margin-bottom:18px;">
+            Depois do cadastro, o sistema gera um arquivo de texto no Downloads com usuário, senha e dica. Guarde esse arquivo com cuidado.
+        </div>
+        <div class="message" style="margin-bottom:18px;">
+            <strong>Administrador</strong>: acesso total ao sistema (cadastros, relatórios, serviços, configurações e usuários).<br>
+            <strong>Limitado</strong>: pode realizar vendas e consultar apenas as próprias notas; não pode alterar cadastros nem acessar relatórios/usuários/configurações.
+        </div>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="success">CADASTRAR</button>
+        </form>
+    </div>
+{% endblock %}

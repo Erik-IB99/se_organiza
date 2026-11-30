@@ -1,0 +1,14 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Erro{% endblock %}
+{% block page_title %}Ocorreu um Erro{% endblock %}
+{% block page_subtitle %}A operação não foi concluída. Confira a mensagem abaixo.{% endblock %}
+
+{% block content %}
+    <div class="panel">
+        <div class="message error">{{ error }}</div>
+        <div class="inline-actions" style="margin-top:16px;">
+            <a href="javascript:history.back()" class="button secondary">VOLTAR</a>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Lista de Usuários{% endblock %}
+{% block page_title %}Lista de Usuários{% endblock %}
+{% block page_subtitle %}Consulte usuários cadastrados e ações administrativas disponíveis.{% endblock %}
+
+{% block top_actions %}
+    <a href="{% url 'usuarios:cadastro' %}" class="button">NOVO USUÁRIO</a>
+    <a href="{% url 'usuarios:user_menu' %}" class="button secondary">MENU</a>
+{% endblock %}
+
+{% block content %}
+    <div class="panel">
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>CPF</th>
+                    <th>Tipo</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for usuario in usuarios %}
+                    <tr>
+                        <td>{{ usuario.username }}</td>
+                        <td>{{ usuario.cpf|default:"-" }}</td>
+                        <td>
+                            {% if usuario.is_superuser %}
+                                Administrador
+                            {% else %}
+                                Limitado
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form method="post" action="{% url 'usuarios:deletar_usuario' usuario.id %}" style="display:inline;" onsubmit="return confirm('Tem certeza que deseja apagar o usuário {{ usuario.username }}? As vendas já registradas serão mantidas.');">
+                                {% csrf_token %}
+                                <button type="submit" class="button danger">DELETAR</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4">Nenhum usuário encontrado.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

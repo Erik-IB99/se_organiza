@@ -1,0 +1,22 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Cadastrar Empresa{% endblock %}
+{% block page_title %}Cadastrar Empresa{% endblock %}
+{% block page_subtitle %}Primeiro acesso: cadastre a empresa e crie o usuário administrador para fazer login.{% endblock %}
+
+{% block top_actions %}
+    <a href="{% url 'usuarios:login' %}" class="button secondary">JÁ TENHO ACESSO</a>
+{% endblock %}
+
+{% block content %}
+    <div class="panel" style="max-width:760px;margin:0 auto;">
+        <div class="message warning" style="margin-bottom:18px;">
+            Após salvar, a empresa será criada e um usuário <strong>Administrador</strong> será cadastrado obrigatoriamente.
+        </div>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="success">CRIAR EMPRESA E ADMIN</button>
+        </form>
+    </div>
+{% endblock %}
